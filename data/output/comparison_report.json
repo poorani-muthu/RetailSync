@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-03-17T22:17:47.433345",
+  "checks": {
+    "legacy_row_count": 10050,
+    "modern_row_count": 9960,
+    "rows_removed_by_dedup": 90,
+    "legacy_total_revenue": 133816542.84,
+    "modern_total_revenue": 133565127.55,
+    "revenue_variance_pct": 0.1879,
+    "modern_has_rfm": "True",
+    "modern_has_region_rank": "True"
+  }
+}

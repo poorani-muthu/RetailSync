@@ -1,0 +1,6 @@
+pandas>=2.0.0
+numpy>=1.24.0
+pyarrow>=12.0.0
+pyspark>=3.4.0
+apache-airflow>=2.7.0
+sqlalchemy>=2.0.0

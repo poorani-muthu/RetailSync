@@ -1,0 +1,28 @@
+{
+  "table": "orders",
+  "run_timestamp": "2026-03-17T22:17:46.187441",
+  "total_rows": 10050,
+  "checks": {
+    "null_rates": {
+      "order_id": 0.0,
+      "customer_id": 0.81,
+      "product_id": 0.0,
+      "amount": 1.49,
+      "order_date": 0.4,
+      "status": 0.0,
+      "region": 0.0,
+      "salesperson": 0.0
+    },
+    "duplicate_order_ids": 50,
+    "amount_outliers_zscore": 10,
+    "amount_mean": 13516.82,
+    "amount_stdev": 317719.73,
+    "blank_customer_ids": 0,
+    "null_order_dates": 40,
+    "future_order_dates": 0
+  },
+  "passed": true,
+  "warnings": [
+    "50 duplicate order IDs \u2014 will be removed in modern pipeline"
+  ]
+}
