@@ -1,3 +1,4 @@
+![Dashboard](Output.png)
 # RetailSync — Legacy ETL Migration Pipeline
 
 End-to-end simulation of migrating a legacy **Informatica/SSIS** flat-file ETL to a modern **PySpark + Apache Airflow** pipeline, processing **SAP/D365-style ERP data**.
