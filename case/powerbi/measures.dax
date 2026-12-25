@@ -1,0 +1,41 @@
+Rows read = SUM('Audit'[RowN])
+
+Accepted orders = SUM('Audit'[GoodN])
+
+Extra copies = SUM('Audit'[CopyN])
+
+Held orders = SUM('Audit'[HoldN])
+
+Eligible orders = SUM('Sales'[OrderN])
+
+Completed = SUM('Sales'[DoneN])
+
+Completed INR = SUM('Sales'[AmountN])
+
+Return rate = DIVIDE([Returns],[Eligible orders])
+
+Returns = SUM('Sales'[ReturnN])
+
+SKUs = COUNTROWS('Stock')
+
+Below trigger = SUM('Stock'[FlagN])
+
+Units short = SUM('Stock'[GapN])
+
+Fill cost INR = SUM('Stock'[FillN])
+
+On hand = SUM('Stock'[UnitsN])
+
+Threshold = SUM('Stock'[TriggerN])
+
+Accounts seen = COUNTROWS('Accounts')
+
+Pending orders = SUM('Accounts'[PendingN])
+
+Review accounts = SUM('Accounts'[ReviewN])
+
+Above limit = SUM('Accounts'[OverN])
+
+Pending INR = SUM('Accounts'[OpenN])
+
+Limit INR = SUM('Accounts'[LimitN])
