@@ -1,79 +1,33 @@
-![Dashboard](Output.png)
-# RetailSync — Legacy ETL Migration Pipeline
+# RetailSync | Which orders and stock items need review?
 
-End-to-end simulation of migrating a legacy **Informatica/SSIS** flat-file ETL to a modern **PySpark + Apache Airflow** pipeline, processing **SAP/D365-style ERP data**.
+**Poorani M · Business and data analytics · SQL, Python, Power BI**
 
-## What This Project Demonstrates
+[Interactive dashboard](https://poorani-muthu.github.io/RetailSync/) · [Power BI source](case/powerbi/RetailSync.pbip) · [SQL](case/controls.sql) · [Order exceptions](case/outputs/Exceptions.csv) · [Original ETL project](ENGINEERING.md)
 
-| Legacy (Before) | Modern (After) |
-|---|---|
-| Informatica flat-file extraction | PySpark schema-enforced ingestion |
-| SSIS Lookup Transformation | PySpark broadcast joins |
-| Informatica Expression Transform | PySpark withColumn / UDFs |
-| SSIS Conditional Split | PySpark filter + when/otherwise |
-| Informatica Aggregator | PySpark groupBy + window functions |
-| SSIS flat file destination | Parquet columnar output |
-| Informatica Workflow Manager | Apache Airflow DAG |
-| Manual data quality checks | Automated Z-score + referential integrity |
+**Start in the South warehouse.** Select Inventory → Position → Below and export the two affected products. Check open deliveries and confirm physical stock before raising a purchase request. Product 0089 accounts for 88.4% of the indicative cost despite having the smaller unit gap.
 
-## Architecture
+| SKU | Category | On hand | Reorder point | Gap | Indicative cost in INR |
+|---|---|---:|---:|---:|---:|
+| PROD0089 | Home | 176 | 420 | 244 | 1,155,771.88 |
+| PROD0141 | Apparel | 107 | 486 | 379 | 151,103.51 |
 
-```
-SAP Sales Orders (CSV)  ─┐
-D365 Inventory (CSV)    ─┼─► Legacy Extractor ──► SQLite Staging
-ERP Customers (CSV)     ─┘   (SSIS simulation)
+## Decisions from four views
 
-                              ▼
+1. **Order checks.** Of 10,050 rows, remove 50 identical copies and hold 278 additional orders. Missing amounts explain 150 holds. The 9,722 remaining orders form the reporting population.
+2. **Order outcomes.** 6,840 orders were completed. Among all eligible orders, 477 were returned (4.91%). Compare category rates against volumes before investigating product issues.
+3. **Inventory.** Across 200 SKUs, two sit below the trigger. Closing a gap of 623 units at the listed cost would require about INR 1.31 million. The snapshot has no supplier lead times, outstanding purchase orders or quantities sold. A reorder point alone cannot determine the optimal purchase or days of cover.
+4. **Pending orders.** Screen 1,478 pending orders across 472 accounts. Verify 16 suspended and 63 inactive accounts and ask finance to review three active accounts with pending value above the listed limit. No receivable balances or payment history are available to establish default risk.
 
-                         Data Quality Checks
-                         (null rates, dupes, outliers, Z-score)
+## Reproduce
 
-                              ▼
+Use Python 3.11 or later. Run `python case/run.py` from the repository root to reproduce five CSVs and the standalone HTML. The 18 checks include four comparisons with the embedded Power BI snapshot. Open `case/powerbi/RetailSync.pbip` in Power BI Desktop and refresh. The four tables are independent analytical views. The PBIP is a fixed snapshot of the shipped data. Replacing inputs requires updating the model and test baselines.
 
-                         PySpark Pipeline
-                         (schema enforcement, joins, RFM, ranking)
+The source is this repository's simulated SAP-style orders, D365-style stock and ERP customer extract under data/raw. The analysis runs independently of the older Spark and Airflow demo. Keep the provided extract to reproduce these numbers. Running the original generator can change it.
 
-                              ▼
+## Definitions and limits
 
-                    Parquet Output + Comparison Report
-```
-
-## Quick Start
-
-```bash
-# 1. Install dependencies
-pip install pandas numpy pyarrow sqlalchemy
-
-# 2. Run the full pipeline
-python run_all.py
-
-# 3. View outputs
-ls data/output/
-```
-
-## Files
-
-| File | What It Does |
-|---|---|
-| `generate_sample_data.py` | Generates 10K SAP-style records with injected quality issues |
-| `legacy_extractor.py` | Simulates Informatica/SSIS flat-file ETL (the BEFORE state) |
-| `data_quality.py` | Automated checks — nulls, dupes, outliers, referential integrity |
-| `modern_pipeline.py` | PySpark migration (falls back to pandas if Spark not installed) |
-| `pipeline_comparison.py` | Validates legacy vs modern output parity |
-| `run_all.py` | Runs all steps sequentially — no Airflow needed for local demo |
-| `dags/retailsync_dag.py` | Apache Airflow DAG for production orchestration |
-
-## Data Quality Checks Implemented
-
-- Null rate per column
-- Duplicate primary key detection
-- Z-score outlier detection on amount field
-- Blank/empty referential ID detection
-- Date range validation (nulls + future dates)
-- Negative value detection
-
-## Resume Bullet
-
-**RetailSync — Legacy ETL Migration Pipeline** · Python · PySpark · Apache Airflow · Parquet
-
-Simulated end-to-end migration from legacy Informatica/SSIS flat-file ETL to a modern PySpark pipeline processing 10,000 SAP/D365-style ERP records. Implemented automated data quality layer (Z-score outlier detection, referential integrity, null rate profiling), RFM customer segmentation, and Apache Airflow DAG orchestration replacing manual Informatica Workflow Manager scheduling. Output written to Parquet replicating Azure Data Factory sink patterns.
+- Each order has one disposition. Check duplicate copies, missing amount, amount of at least one million, missing date, missing customer and missing product in order. The large-value rule is an illustrative review threshold. Conflicting copies cause validation to stop.
+- Completed order value sums eligible completed amounts. It excludes pending, cancelled and returned orders. The return denominator includes all eligible statuses.
+- Stock cost uses max(reorder point minus stock, 0) times unit cost at SKU level. Inventory is counted once per SKU. No inventory totals are joined onto order lines.
+- The credit screen groups pending order value per account and compares it with the recorded limit. Account status takes priority. Both rules are prompts for human review.
+- The data is synthetic. INR is an assumed reporting currency. All figures describe this demonstration. No realised savings, prevented losses or production migrations are claimed.
