@@ -1,8 +1,8 @@
 # RetailSync | Which orders and stock items need review?
 
-**Poorani M · Business and data analytics · SQL, Python, Power BI**
-
-[Interactive dashboard](https://poorani-muthu.github.io/RetailSync/) · [Power BI source](case/powerbi/RetailSync.pbip) · [SQL](case/controls.sql) · [Order exceptions](case/outputs/Exceptions.csv) · [Original ETL project](ENGINEERING.md)
+[![View Dashboard](https://img.shields.io/badge/View_Dashboard-00796B?style=for-the-badge&logo=github&logoColor=white)](https://poorani-muthu.github.io/RetailSync/)
+ 
+[Power BI source](case/powerbi/RetailSync.pbip) · [SQL](case/controls.sql) · [Order exceptions](case/outputs/Exceptions.csv) · [Original ETL project](ENGINEERING.md)
 
 **Start in the South warehouse.** Select Inventory → Position → Below and export the two affected products. Check open deliveries and confirm physical stock before raising a purchase request. Product 0089 accounts for 88.4% of the indicative cost despite having the smaller unit gap.
 
